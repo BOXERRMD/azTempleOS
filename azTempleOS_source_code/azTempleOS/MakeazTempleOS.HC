@@ -6,4 +6,5 @@ Import file to load all azTempleOS changes
 #include "::/azTempleOS/Keyboard/Driver/LoadKBDImport"
 #include "::/azTempleOS/COM/ComImport"
 #include "::/azTempleOS/Shell/ShellImport"
+#include "::/azTempleOS/Dev/DevImport"
 

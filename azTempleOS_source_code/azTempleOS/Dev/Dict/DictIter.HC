@@ -37,11 +37,22 @@ DictIter* DictIterMk(Dict* dict){
 }
 
 
+U0 DictIterFree(DictIter** diter){
+  /* Free the dict iteraction */
+
+  if (diter == NULL || *diter) return;
+
+  Free(*diter);
+  *diter = NULL;
+}
+
+
 I64 DictNext(DictIter* diter){
   /* Iter on the next value in the dict
    * Return -1 if it reach the end of the dict
    * Return 1 if the DictIter is NULL
    * Return 2 if the dict increase or decrease a value in the dict
+   * Return 0 if the next iteration worked
    */
 
   if (diter == NULL) return 1;

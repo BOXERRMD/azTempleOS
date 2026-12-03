@@ -4,7 +4,7 @@ This file include all Dev files.
 
 #exe{Cd(__DIR__);};
 
-#include "Dict"
-#include "DictIter"
+#include "Dict/Dict"
+#include "Dict/DictIter"
 
 #exe{Cd("../");};

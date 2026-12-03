@@ -38,7 +38,7 @@ class Dict {
   DictEntry **buckets; // DictEntry list
   U64 capacity;
   U64 count;
-  U0 (*free_func)(U8 *value); // Can define a free function used automaticaly when an entry is removed
+  U0 (*free_func)(U8 **value); // Can define a free function used automaticaly when an entry is removed
                        // Is is NULL, Free function is used.
 };
 
@@ -79,7 +79,7 @@ U0 DictFreeValue(Dict* dict, U8 **value){
   if (value == NULL || *value == NULL) return;
 
   if (dict->free_func != NULL)
-    (*(dict->free_func))(*value);
+    (*(dict->free_func))(value);
   else
     Free(*value);
 
@@ -333,18 +333,7 @@ U8* DictGetFreeFunction(Dict* dict){
 } 
 
 
-U64 DictGetCapacity(Dict* dict){
-  /* Return the maximum capacity of the dict
-   * If the dict is NULL, return 0
-   */
-
-  if (dict == NULL) return 0;
-
-  return dict->capacity;
-}
-
-
-U64 DictGetCount(Dict* dict){
+U64 DictLen(Dict* dict){
   /* Return the current number of elements in the dict
    * If the dict is NULL, return 0
    */
