@@ -122,6 +122,22 @@ $HL,0$
 
 
 
+Use $FG,2$DictClean$FG$ function to clean all entry in the dict.
+Return 1 if the dict is $FG,3$NULL$FG$.
+
+
+$FG,1$Example :$FG$
+
+$HL,1$
+  Dict *d = DictMk(NULL);
+  DictSet(d, "a", 50);
+  DictSet(d, "b", 3);
+  DictSet(d, "feur", "Hello, world !");
+
+  DictRemove(d);
+$HL,0$
+
+
 
 Use $FG,2$DictFree$FG$ function to free a dict.
 $FG,2$DictFree$FG$ use the free function passed in $FG,2$DictMk$FG$ function,

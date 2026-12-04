@@ -337,6 +337,32 @@ I64 DictRemove(Dict *dict, U8 *key){
 }
 
 
+I64 DictClean(Dict* dict){
+  /* Clean the dict.
+   * Free all entry but don't free the dict.
+   * Return 1 if the dict is NULL
+   */
+
+  if (dict == NULL) return 1;
+
+  DictEntry **buckets = dict->buckets;
+
+  I64 i;
+  for (i = 0; i<dict->capacity; i++){
+
+    DictEntry *entry = buckets[i];
+
+    while (entry != NULL){
+
+      DictEntry *tmp = entry->next;
+      DictFreeEntry(dict, &entry);
+      dict->count--;
+      entry = tmp;
+    }
+  }
+}
+
+
 U8* DictGetFreeFunction(Dict *dict){
   /* Return the current free function set by the user
    * If the returned value is NULL, the Free function was used by defaut
