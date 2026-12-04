@@ -25,10 +25,13 @@
 
 class DictEntry {
 
-  U8* key;
+  U8 *key;
   I64 key_len;
-  U8* value;
+
+  U8 *value; // muste be a simple value or a pointer
+
   DictEntry *next;
+  U0 (*destructor)(U8 *value);
 
 };
 
@@ -38,12 +41,12 @@ class Dict {
   DictEntry **buckets; // DictEntry list
   U64 capacity;
   U64 count;
-  U0 (*free_func)(U8 **value); // Can define a free function used automaticaly when an entry is removed
+  U0 (*free_func)(U8 *value); // Can define a free function used automaticaly when an entry is removed
                        // Is is NULL, Free function is used.
 };
 
 
-Dict* DictMk(U8* free_func = NULL){
+Dict* DictMk(U0 (*free_func)(U8*) = &Free){
   /* Make a new empty dict
    * A "free function" can be passed to free entries when it remove an entry 
    * Return NULL if an error occured
@@ -57,6 +60,7 @@ Dict* DictMk(U8* free_func = NULL){
   new_dict->capacity = DICT_DEFAULT_CAPACITY;
   new_dict->count = 0;
   new_dict->free_func = free_func;
+
   
   DictEntry **buckets = CAlloc(sizeof(U8*)*DICT_DEFAULT_CAPACITY);
 
@@ -70,22 +74,32 @@ Dict* DictMk(U8* free_func = NULL){
   return new_dict;
 }
 
-U0 DictFreeValue(Dict* dict, U8 **value){
-
+U0 DictFreeValue2(U0 (*destructor)(U8*), U8 **value){
   /* Free a value 
    * the value must be a pointer to a pointer of the value
    */
 
   if (value == NULL || *value == NULL) return;
 
-  if (dict->free_func != NULL)
-    (*(dict->free_func))(value);
-  else
-    Free(*value);
+  if (destructor != NULL){
 
-  *value = NULL;
+    CallInd(destructor, *value);
+    *value = NULL;
+  }
 }
 
+U0 DictFreeValue(Dict *dict, DictEntry *entry){
+  /* Free a value.
+   * Choise between two set function to free the value
+   */
+
+  if (entry->destructor != NULL)
+    DictFreeValue2(entry->destructor, &(entry->value));
+  else{
+    if (dict->free_func != NULL) 
+      DictFreeValue2(dict->free_func, &(entry->value));
+  }
+}
 
 U0 DictFreeEntry(Dict *dict, DictEntry **entry){
   /* Free a dict entry
@@ -96,7 +110,8 @@ U0 DictFreeEntry(Dict *dict, DictEntry **entry){
 
   DictEntry *tmp = *entry;
 
-  DictFreeValue(dict, &(tmp->value));
+  DictFreeValue(dict, tmp);
+
   Free(tmp->key);
   Free(tmp);
   *entry = NULL;
@@ -131,7 +146,7 @@ U0 DictFree(Dict **dict){
 }
 
 
-I64 DictResize(Dict* dict){
+I64 DictResize(Dict *dict){
   /* Resize a dict to add more free space 
    * Return 1 if the dict is NULL
    * Return 2 if the new buckets list malloc failled
@@ -167,7 +182,8 @@ I64 DictResize(Dict* dict){
   return 0;
 }
 
-I64 DictSet(Dict* dict, U8* key, U8* value){
+I64 DictSet(Dict *dict, U8 *key, U8 *value, 
+            U0 (*destructor)(U8*) = NULL){
   /* Set a new entry in the dict. The key is duplicated but not the value ! 
    * Return 1 if the dict or the key is NULL
    * Return 2 if the dict resize failled.
@@ -191,11 +207,10 @@ I64 DictSet(Dict* dict, U8* key, U8* value){
   DictEntry *iterator = buckets[index];
   while (iterator != NULL){
 
-    if (iterator->key_len == key_len && StrCmp(iterator
-->key, key) == 0) {
+    if (iterator->key_len == key_len && StrCmp(iterator->key, key) == 0) {
       // We found an existing key = to the new key.
       // The value is set with the new value passed in function parameters
-      DictFreeValue(dict, &(iterator->value));
+      DictFreeValue(dict, iterator);
       iterator->value = value;
       return 0; 
     }
@@ -228,6 +243,7 @@ I64 DictSet(Dict* dict, U8* key, U8* value){
   new_entry->key_len = key_len;
   new_entry->value = value;
   new_entry->next = NULL;
+  new_entry->destructor = destructor;
 
   if (buckets[index] == NULL){
     buckets[index] = new_entry;
@@ -243,7 +259,7 @@ I64 DictSet(Dict* dict, U8* key, U8* value){
 }
 
 
-U8* DictGet(Dict* dict, U8 *key){
+U8* DictGet(Dict *dict, U8 *key){
  /* Get a value from a key in the dict
   * Throw a DICT_ERROR_KEY_NOT_FOUND if the key is not found
   * Return NULL if the dict or the key is NULL
@@ -278,7 +294,7 @@ U8* DictGet(Dict* dict, U8 *key){
 }
 
 
-I64 DictRemove(Dict* dict, U8* key){
+I64 DictRemove(Dict *dict, U8 *key){
   /* Remove an entry in the dict.
    * Return 1 if the dict or the key is NULL
    * Throw a DICT_ERROR_KEY_NOT_FOUND if the key is not found
@@ -321,7 +337,7 @@ I64 DictRemove(Dict* dict, U8* key){
 }
 
 
-U8* DictGetFreeFunction(Dict* dict){
+U8* DictGetFreeFunction(Dict *dict){
   /* Return the current free function set by the user
    * If the returned value is NULL, the Free function was used by defaut
    * If the dict is NULL, return NULL
@@ -333,7 +349,7 @@ U8* DictGetFreeFunction(Dict* dict){
 } 
 
 
-U64 DictLen(Dict* dict){
+U64 DictLen(Dict *dict){
   /* Return the current number of elements in the dict
    * If the dict is NULL, return 0
    */
@@ -344,7 +360,7 @@ U64 DictLen(Dict* dict){
 }
 
 
-Bool DictIsEmpty(Dict* dict){
+Bool DictIsEmpty(Dict *dict){
   /* Return 1 if the dict is empty, else 0
    * If the dict is NULL, return 0
    */
@@ -355,7 +371,7 @@ Bool DictIsEmpty(Dict* dict){
 }
 
 
-U0 DictPrint(Dict* dict){
+U0 DictPrint(Dict *dict){
   /* Print key and value for all entries */
 
 

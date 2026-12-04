@@ -3,30 +3,51 @@ Dict implementation are in the $LK,"Dict.HC.Z",A="FI:::/azTempleOS/Dev/Dict/Dict
 Dict are loaded by the $LK,"MakeazTempleOS.HC.Z",A="FI:::/azTempleOS/MakeazTempleOS.HC.Z"$ file when the os is started.
 
 
+
+
+
 To create a dict, use $FG,2$Dict *mydict = DictMk;$FG$
 Return $FG,3$NULL$FG$ if a Dict MAlloc failled
 
 $FG,2$DictMk$FG$ can take a function to free values in dict.
 The function used by default by the dict is $FG,5$Free$FG$.
-The function must take a $FG,2$U8**$FG$ in parameter to free the value.
+The function must take a $FG,2$U8*$FG$ in parameter to free the value.
+The value is set to $FG,3$NULL$FG$ after called the free function
 
 $FG,1$Example :$FG$
 
 $HL,1$
-  U0 MyFreeFunction(U8** value){
+  U0 MyFreeFunction(U8* value){
 
-    Free(*value);
-    *value = NULL;
+    Free(value);
   }
 
   Dict *d = DictMk(&MyFreeFunction);
 $HL,0$
 
+
+
+
 Use $FG,2$DictSet$FG$ function to set a key/value in the dict.
 You can only use a string for keys.
 Keys string are duplicated and malloced in the dict.
-Values are NOT duplicated ! You can only add values who are malloced.
+
+Values are NOT duplicated ! It use a $FG,2$U8*$FG$ to store the value.
+You can store a simple number instead of a pointer :
+$HL,1$
+  DictSet(d, "a", 50);
+$HL,0$
+If you do that, you $FG,4$$TX+BK,"MUST"$$FG$ set to $FG,3$NULL$FG$ the free function in $FG,2$DictMk$FG$ function
+and don't set a custom free function in $FG,2$DictSet$FG$ function.
+$HL,1$
+  Dict *d = DictMk(NULL);
+$HL,0$
+If you don't do that, when the entry was removed or the dict was free,
+the value was passed in a free function (default $FG,5$Free$FG$ in $FG,2$DictMk$FG$).
+And a pointer = 50 is 100% a $FG,4$Page Fault error$FG$ !
+
 And, of course, you can add any structures in the dict.
+You can pass a function to free the value of this entry specificaly.
 
 Return 1 if the dict or the key is NULL
 Return 2 if the dict resize failled.
@@ -41,10 +62,20 @@ $FG,1$Example :$FG$
 $HL,1$
   Dict *d = DictMk;
 
+  U0 MyFreeFunction(U8* v){
+
+    "I have free a value !\n";
+    Free(v);
+  }
+
   // "a" is the KEY and StrPrint return a malloced string
   DictSet(d, "a", StrPrint(NULL, "Hello, world !"));
-  DictSet(d, "b", StrPrint(NULL, "Bye, world :)"));
+  DictSet(d, "b", StrPrint(NULL, "Bye, world :)"), &MyFreeFunction);
 $HL,0$
+
+
+
+
 
 Use $FG,2$DictGet$FG$ function to get a value from a key.
 Throw an error if the key is not found.
@@ -63,8 +94,15 @@ $HL,1$
   // if the value is not a string, use an appropriate print function
 $HL,0$
 
+
+
+
+
+
+
 Use $FG,2$DictRemove$FG$ function to remove a value from a key.
 This function use the free function set in $FG,2$DictMk$FG$, or Free by default.
+If a specific function is set in $FG,2$DictSet$FG$ function, it use this function.
 Throw an error if the key is not found.
 Return 1 if the dict or the key is $FG,3$NULL$FG$.
 
@@ -80,9 +118,15 @@ $HL,1$
   DictRemove(d, "a");
 $HL,0$
 
+
+
+
+
+
 Use $FG,2$DictFree$FG$ function to free a dict.
 $FG,2$DictFree$FG$ use the free function passed in $FG,2$DictMk$FG$ function,
 or $FG,5$Free$FG$ by default.
+If a specific function was passed in the $FG,2$DictSet$FG$ function, it use this function.
 
 $FG,1$Example :$FG$
 
@@ -93,8 +137,17 @@ $HL,1$
   DictFree(&d); // use the Free function to free all values in the dict
 $HL,0$
 
+
+
+
+
 Use $FG,2$DictPrint$FG$ to print all key/value in the dict.
 Use this function to debug your code.
+
+
+
+
+
 
 
 Use $FG,2$DictGetFreeFunction$FG$ function to get the free function.
@@ -104,16 +157,20 @@ If the dict is $FG,3$NULL$FG$, return $FG,3$NULL$FG$
 $FG,1$Example :$FG$
 
 $HL,1$
-  U0 MyFreeFunction(U8** value){
+  U0 MyFreeFunction(U8* value){
 
-    Free(*value);
-    *value = NULL;
+    Free(value);
   }
 
   Dict *d = DictMk(&MyFreeFunction);
 
-  U8 *func = DictGetFreeFunction(d);
+  U0 (*func)(U8*) = DictGetFreeFunction(d);
 $HL,0$
+
+
+
+
+
 
 Use $FG,2$DictLen$FG$ function to get the number of entry in the dict.
 Return $FG,3$NULL$FG$ if the dict is $FG,3$NULL$LK,"",A="FI:"$$FG$.
@@ -127,6 +184,10 @@ $HL,1$
   U64 dict_len = DictLen(d);
 $HL,0$
 
+
+
+
+
 Use $FG,2$DictIsEmpty$FG$ function instead of DictLen to see if the dict is empty.
 Return $FG,3$NULL$FG$ if the dict is $FG,3$NULL$FG$.
 
@@ -139,11 +200,24 @@ $HL,1$
 $HL,0$
 
 
+
+
+
+
+
 $FG,8$#######################################################
 #######################################################$FG$
 
 
 Dict can be iterated.
+See $LK,"DictIter.HC.Z",A="FI:::/azTempleOS/Dev/Dict/DictIter.HC.Z"$
+
+
+
+
+
+
+
 
 To create a dict iteration, use $FG,2$DictIter* di = DictIterMk(d)$FG$ function.
 The DictIter struct, after the creation, is not initialised.
@@ -161,6 +235,12 @@ $HL,1$
   // Create a dict iteration with the dict "d"
   DictIter *di = DictIterMk(d); // not initialised !
 $HL,0$
+
+
+
+
+
+
 
 $AN,"DictNext anchor",A="DictNextFunctionAnchor"$  
 Use $FG,2$DictNext$FG$ function to iterate on keys/values.
@@ -185,7 +265,32 @@ $HL,1$
     DictIterGet(di, &key, &value);
     "KEY : %s         VALUE : %s\n", key, value;
   }
+
+  DictIterFree(&di);
 $HL,0$
+
+
+$FG,1$Example 2 :$FG$
+
+$HL,1$
+  Dict *d = DictMk(NULL);
+  DictSet(d, "a", 50);
+  DictSet(d, "b", 76);
+  DictSet(d, "c", 45);
+
+  DictIter *di = DictIterMk(d);
+  U8 *key;
+  I64 value;   // The current value in dict is U8* but it can be stored in a I64
+
+  while (DictNext(di) == 0){
+
+    DictIterGet(di, &key, &value);
+    "KEY : %s         VALUE : %d\n", key, value;
+  }
+
+  DictIterFree(&di);
+$HL,0$
+
 
 Use $FG,2$DictIterGet$FG$ function to get key/value from an iteration.
 Return 1 if the DictIter is NULL
@@ -194,6 +299,12 @@ Return 2 if the DictIter is not initialised with the first value
 Return 0 if key/value is available.
 
 For an example, look the $LK,"DictNext",A="FA:::/Doc/Dict.DD.Z,DictNextFunctionAnchor"$ example.
+
+
+
+
+
+
 
 
 Use $FG,2$DictIterFree$FG$ function to free a DictIter structure.
