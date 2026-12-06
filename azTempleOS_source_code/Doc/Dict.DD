@@ -37,10 +37,21 @@ You can store a simple number instead of a pointer :
 $HL,1$
   DictSet(d, "a", 50);
 $HL,0$
+(Use $FG,2$FToU$FG$ function to get the binary representation of a F64 and store it
+ in the dict :
+$HL,1$
+  DictSet(d, "a", FToU(5.43));
+
+  "%n\n", DictGet(d, "a");  // print 5.43000000e0
+  F64 value = DictGet(d, "a")(F64);   // Explicit the type format
+  F64 value2 = UToF(DictGet(d, "a")); // Do the same with a cast
+$HL,0$)
+
 If you do that, you $FG,4$$TX+BK,"MUST"$$FG$ set to $FG,3$NULL$FG$ the free function in $FG,2$DictMk$FG$ function
 and don't set a custom free function in $FG,2$DictSet$FG$ function.
 $HL,1$
   Dict *d = DictMk(NULL);
+  DictSet(d, "a", 50, NULL);  // NULL is the default, but explicited here
 $HL,0$
 If you don't do that, when the entry was removed or the dict was free,
 the value was passed in a free function (default $FG,5$Free$FG$ in $FG,2$DictMk$FG$).
