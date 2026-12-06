@@ -40,7 +40,7 @@ DictIter* DictIterMk(Dict* dict){
 U0 DictIterFree(DictIter** diter){
   /* Free the dict iteraction */
 
-  if (diter == NULL || *diter) return;
+  if (diter == NULL || *diter == NULL) return;
 
   Free(*diter);
   *diter = NULL;

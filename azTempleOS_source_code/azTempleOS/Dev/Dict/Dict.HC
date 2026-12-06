@@ -142,6 +142,8 @@ U0 DictFree(Dict **dict){
       }
     }
   }
+  Free(tmp_dict->buckets);
+  Free(*dict);
   *dict = NULL;
 }
 
@@ -163,16 +165,24 @@ I64 DictResize(Dict *dict){
   if (new_buckets == NULL) return 2;
 
   DictEntry **buckets = dict->buckets;
-  U64 i = 0;
-  while (i < old_capacity){
+
+  U64 i;
+  for (i=0; i<old_capacity; i++){
 
     DictEntry *entry = buckets[i];
-    if (entry != NULL){
-      I64 hash = HashStr(entry->key);
-      U64 new_index = hash % new_capacity;
+
+    while (entry != NULL){
+
+      DictEntry *next = entry->next;
+
+      U64 new_index = HashStr(entry->key) % new_capacity;
+
+      entry->next = new_buckets[new_index];
       new_buckets[new_index] = entry;
+
+      entry = next;
     }
-    i++;
+
   }
 
   Free(dict->buckets);
@@ -212,6 +222,7 @@ I64 DictSet(Dict *dict, U8 *key, U8 *value,
       // The value is set with the new value passed in function parameters
       DictFreeValue(dict, iterator);
       iterator->value = value;
+      iterator->destructor = destructor;
       return 0; 
     }
     else
@@ -356,10 +367,13 @@ I64 DictClean(Dict* dict){
 
       DictEntry *tmp = entry->next;
       DictFreeEntry(dict, &entry);
-      dict->count--;
       entry = tmp;
     }
+    buckets[i] != NULL;
   }
+
+  dict->count = 0;
+  return 0;
 }
 
 
@@ -403,6 +417,7 @@ U0 DictPrint(Dict *dict){
 
   if (dict == NULL){
     "Dict not found.\n";
+    return;
   }
 
   DictEntry **buckets = dict->buckets;
