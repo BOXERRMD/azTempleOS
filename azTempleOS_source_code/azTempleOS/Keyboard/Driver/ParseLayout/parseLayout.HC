@@ -11,7 +11,7 @@ Bool parseLineLayout(U8 *buffer, SingleKeyMap *skm){
   U8 bufferSKM[5];
   MemSetU8(bufferSKM, 0, 5);
 
-  U8 code[21]; // store a part of the to check if is an hexa or decimal value 
+  U8 code[MAX_CODE]; // store a part of the to check if is an hexa or decimal value 
   code[0] = '\0';  
 
   I64 len_buffer = StrLen(buffer);

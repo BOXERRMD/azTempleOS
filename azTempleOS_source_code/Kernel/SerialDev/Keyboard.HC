@@ -32,7 +32,7 @@ U0 setCustomKbd(SingleKeyMap **newKbd){
   customKBD = newKbd;
 }
 
-U0 freeCustomKbd(){
+U0 FreeCustomKbd(){
 
   if (isSetCustomKbd()){
     I64 i = 0;

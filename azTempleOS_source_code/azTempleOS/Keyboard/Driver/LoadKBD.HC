@@ -61,8 +61,8 @@ Bool changeKBD(U8 *filename, SingleKeyMap **keymaps, I64 keymaps_lenght){
         }
       }
       else {
-      PrintWarn("Scancode 0 cannot be mapped !\n");
-      Free(skm);
+        PrintWarn("Scancode 0 cannot be mapped !\n");
+        Free(skm);
       }
     }
     i++;
@@ -99,12 +99,17 @@ public U0 loadKBD(U8 *filename, U8 *font_filename=NULL){
   I64 kmc = MAX_SCANCODE;
   SingleKeyMap **p = CAlloc(sizeof(SingleKeyMap*)*kmc);
 
+  if (p == NULL){
+    PrintErr("No enough free momory space to alloc the SingleKeyMap list !");
+    return;
+  }
+
   Bool result = changeKBD(filename, p, kmc);
 
   if (result){
-    freeCustomKbd;
+    FreeCustomKbd;
     setCustomKbd(p);
-    "$MA+BK,"RESET KEYBOARD",LM="freeCustomKbd();\n"$ (use $FG,4$freeCustomKbd()$FG$ to free keymaps)\n";
+    "$MA+BK,"RESET KEYBOARD",LM="FreeCustomKbd();\n"$ (use $FG,4$freeCustomKbd()$FG$ to free keymaps)\n";
   }
   else{
     FreeTmpKBD(p);

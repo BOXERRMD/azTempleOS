@@ -42,7 +42,7 @@ char_bmp_filename[16],			char_bmp_non_eol[16];
 #help_index "Char/Conversion"
 public extern Bool isSetCustomKbd(); // Return TRUE if a custom kbd is set
 public extern U0 setCustomKbd(SingleKeyMap**); // Set a new custom kbd (use $LK,"LoadKBD",A="FI:::/azTempleOS/Keyboard/Driver/LoadKBD.HC.Z"$() to load a custom kbd) 
-public extern U0 freeCustomKbd(); // Free the current custom kbd (default TempleOS keymap is now used)
+public extern U0 FreeCustomKbd(); // Free the current custom kbd (default TempleOS keymap is now used)
 public extern U8 *Char2KeyName(I64 ch,Bool include_ctrl=TRUE);
 public extern I64 Char2ScanCode(I64 ch,I64 sc_flags=0);
 public extern U8 ScanCode2Char(I64 sc);

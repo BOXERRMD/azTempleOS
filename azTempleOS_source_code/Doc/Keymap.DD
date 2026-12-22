@@ -8,7 +8,7 @@ If you want change it, you can replace the filename with another keymap file.
 If you want disabled it, you can comment or delete the function call in
 $LK,"StartOS",A="::/StartOS.HC.Z"$ file : $FG,5$loadKBD("French.KBD", NULL);$FG$ and reboot your system.
 
-To disbale temporary the keymap, you can call the $LK,"freeCustomKbd",A="MN:freeCustomKbd"$ function.
+To disbale temporary the keymap, you can call the $LK,"FreeCustomKbd",A="MN:freeCustomKbd"$ function.
 
 $FG,4$-------------------------------$FG$
 
