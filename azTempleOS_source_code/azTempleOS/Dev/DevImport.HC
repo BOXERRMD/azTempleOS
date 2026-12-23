@@ -7,5 +7,6 @@ This file include all Dev files.
 #include "Convert/Float"
 #include "Dict/Dict"
 #include "Dict/DictIter"
+#include "Pile/Pile"
 
 #exe{Cd("../");};

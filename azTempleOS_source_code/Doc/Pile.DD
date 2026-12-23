@@ -1,0 +1,22 @@
+
+Pile implementation are in the $LK,"Pile.HC.Z",A="FI:::/azTempleOS/Dev/Pile/Pile.HC.Z"$ file.
+Pile are loaded by the $LK,"MakeazTempleOS.HC.Z",A="FI:::/azTempleOS/MakeazTempleOS.HC.Z"$ file when the os is started.
+
+
+To create a Pile, use $FG,2$PileMk$FG$ function.
+$FG,2$PileMk$FG$ take two optional arguments : 
+  - $FG,3$U64$FG$ size [DEFAULT=$FG,8$100$FG$] : The pile size.
+  - $FG,1$Bool$FG$ extend [DEFAULT=$FG,3$FALSE$FG$] : Set to $FG,3$TRUE$FG$ for an infinite pile (if true,
+                                  size argument is not more used).
+Return a malloced $FG,5$Pile$FG$ class.
+Return $FG,3$NULL$FG$ if a malloc error occured.
+
+$FG,1$Example :$FG$
+
+$HL,1$
+  Pile* p1 = PileMk(10);  // make a pile with a size=10
+  // pile can store anything. Use FtoU to store float number.
+
+  Pile* p2 = PileMk(,TRUE); // make an infinite pile
+$HL,0$
+
